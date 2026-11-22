@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Data files — keep the curated AMR phenotype table tracked
+data/*
+!data/amr_records.csv
+sample_data/
+GUE/
+
+# Fine-tuning scripts are kept locally (see Acknowledgements), not committed
+train.py
+test.py
+src/
+Makefile
+
+# Results
+results/
+output/
+
+# MacOS spesific files
+.DS_Store
+# Pixi environments
+.pixi/

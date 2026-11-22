@@ -1,0 +1,71 @@
+[workspace]
+name = "kleb-amr-ml"
+version = "0.1.0"
+description = "Predicting meropenem resistance in Klebsiella pneumoniae from genomes: DNA language models (DNABERT, DNABERT-2, Nucleotide Transformer) vs. gene-feature XGBoost with lineage-aware evaluation."
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64", "osx-arm64"]
+
+# ------------------------------------------------------------------------------
+# Default environment: genome download, typing, feature engineering & classic ML
+# ------------------------------------------------------------------------------
+[dependencies]
+python = ">=3.11,<3.13"
+ncbi-datasets-cli = "*"
+mash = "*"
+mlst = "*"
+pandas = "*"
+pyarrow = "*"
+scikit-learn = "*"
+xgboost = "*"
+shap = "*"
+matplotlib = "*"
+seaborn = "*"
+jupyterlab = "*"
+
+# ------------------------------------------------------------------------------
+# Feature: NCBI AMRFinderPlus (gene + point-mutation calls)
+# ------------------------------------------------------------------------------
+[feature.amrfinder.dependencies]
+ncbi-amrfinderplus = "*"
+
+# ------------------------------------------------------------------------------
+# Feature: Kleborate (K. pneumoniae species complex typing, AMR & virulence)
+# ------------------------------------------------------------------------------
+[feature.kleborate.dependencies]
+kleborate = ">=3"
+
+# ------------------------------------------------------------------------------
+# Feature: DNA language models (versions pinned to the DNABERT-2 reference setup)
+# ------------------------------------------------------------------------------
+[feature.dnalm.dependencies]
+python = "3.10.*"
+pip = "*"
+
+[feature.dnalm.pypi-dependencies]
+torch = "==1.13.1"
+transformers = "==4.29.2"
+accelerate = "==0.20.3"
+einops = "==0.6.1"
+evaluate = "==0.4.0"
+omegaconf = "==2.3.0"
+peft = "==0.3.0"
+scikit-learn = "==1.2.2"
+numpy = "<2"
+setuptools = "*"
+
+# ------------------------------------------------------------------------------
+# Environment definitions
+# ------------------------------------------------------------------------------
+[environments]
+default = { solve-group = "default" }
+amrfinder = { features = ["amrfinder"], no-default-feature = true }
+kleborate = { features = ["kleborate"], no-default-feature = true }
+dnalm = { features = ["dnalm"], no-default-feature = true }
+
+# ------------------------------------------------------------------------------
+# Task shortcuts
+# ------------------------------------------------------------------------------
+[feature.dnalm.tasks]
+test = "python test.py"
+smoke = "python train.py --model_name_or_path zhihan1996/DNABERT-2-117M --data_path GUE/EMP/H3 --model_max_length 128 --per_device_train_batch_size 8 --per_device_eval_batch_size 16 --learning_rate 3e-5 --max_steps 100 --eval_steps 50 --save_steps 50 --output_dir output/smoke --overwrite_output_dir True"
+full = "python train.py --model_name_or_path zhihan1996/DNABERT-2-117M --data_path GUE/EMP/H3 --model_max_length 128 --per_device_train_batch_size 8 --per_device_eval_batch_size 16 --gradient_accumulation_steps 1 --learning_rate 3e-5 --num_train_epochs 3 --warmup_steps 50 --eval_steps 200 --save_steps 200 --logging_steps 100 --fp16 --output_dir output/full --overwrite_output_dir True"
